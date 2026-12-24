@@ -1,0 +1,6 @@
+{
+  "name": "Starforge — MWI Talisman Calculator",
+  "description": "Craft of Exile-style probability calculator, interactive orb crafting simulator, belt loadout planner, and modifier codex for Milky Way Idle Talismans.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
