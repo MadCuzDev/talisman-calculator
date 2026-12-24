@@ -22,11 +22,11 @@ import { SimulatorView } from './components/SimulatorView';
 type ActiveTab = 'calculator' | 'simulator' | 'belt' | 'codex';
 
 const STORAGE_KEYS = {
-  prices: 'starforge_mwi_prices_v1',
-  vault: 'starforge_mwi_vault_v1',
-  equipped: 'starforge_mwi_equipped_v1',
-  belt: 'starforge_mwi_belt_v1',
-  power: 'starforge_mwi_power_v1',
+  prices: 'mwi_talisman_prices_v1',
+  vault: 'mwi_talisman_vault_v1',
+  equipped: 'mwi_talisman_equipped_v1',
+  belt: 'mwi_talisman_belt_v1',
+  power: 'mwi_talisman_power_v1',
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -214,7 +214,7 @@ export default function App() {
             onClick={() => setActiveTab('calculator')}
             className="font-display text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
           >
-            Starforge
+            Talisman Calculator
           </button>
 
           {/* Zone 2: 4 Clean Single-Line Nav Links */}
@@ -314,7 +314,7 @@ export default function App() {
 
       <footer className="mt-12 border-t border-slate-800/80 py-6">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <span>Starforge · Milky Way Idle Talisman Crafting Calculator & Simulator</span>
+          <span>Milky Way Idle Talisman Crafting Calculator & Simulator</span>
           <span>48 Combat · 40 Skilling · Exact Weighted Roll Math</span>
         </div>
       </footer>

@@ -1,4 +1,4 @@
-# Starforge — Milky Way Idle Talisman Calculator
+# Milky Way Idle Talisman Calculator
 
 Live site: **https://madcuzdev.github.io/talisman-calculator/**
 
