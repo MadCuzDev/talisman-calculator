@@ -258,6 +258,19 @@ export const CURRENCY_LABELS: Record<CurrencyId, string> = {
   binding: 'Binding Orb',
 };
 
+export const CURRENCY_HRIDS: Record<CurrencyId, string> = {
+  basicCore: '/items/basic_talisman_core',
+  advancedCore: '/items/advanced_talisman_core',
+  expertCore: '/items/expert_talisman_core',
+  reshaping: '/items/reshaping_orb',
+  reforging: '/items/reforging_orb',
+  focus: '/items/focus_orb',
+  mutation: '/items/mutation_orb',
+  exchange: '/items/exchange_orb',
+  attunement: '/items/attunement_orb',
+  binding: '/items/binding_orb',
+};
+
 export const DEFAULT_MARKET_PRICES: Record<CurrencyId, number> = {
   basicCore: 500_000,
   advancedCore: 5_000_000,

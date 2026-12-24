@@ -3,14 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BeltDef,
   CurrencyId,
-  DEFAULT_MARKET_PRICES,
   Talisman,
   TalismanType,
 } from './data/talismans';
+import {
+  LiveMarketSnapshot,
+  PriceBasis,
+  computeEffectivePrices,
+  fetchOfficialMarketPrices,
+  formatMarketTimestamp,
+} from './engine/market';
 import { CalcConfig } from './engine/probability';
 import { nextUid } from './engine/simulator';
 import { BeltLoadoutView } from './components/BeltLoadoutView';
@@ -22,12 +28,16 @@ import { SimulatorView } from './components/SimulatorView';
 type ActiveTab = 'calculator' | 'simulator' | 'belt' | 'codex';
 
 const STORAGE_KEYS = {
-  prices: 'mwi_talisman_prices_v1',
+  overrides: 'mwi_talisman_price_overrides_v1',
+  priceBasis: 'mwi_talisman_price_basis_v1',
+  liveMarket: 'mwi_talisman_live_market_v1',
   vault: 'mwi_talisman_vault_v1',
   equipped: 'mwi_talisman_equipped_v1',
   belt: 'mwi_talisman_belt_v1',
   power: 'mwi_talisman_power_v1',
 };
+
+const MARKET_STALE_MS = 5 * 60 * 1000;
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
@@ -100,10 +110,49 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('calculator');
   const [pricesOpen, setPricesOpen] = useState(false);
 
-  const [marketPrices, setMarketPrices] = useState<Record<CurrencyId, number>>(() => ({
-    ...DEFAULT_MARKET_PRICES,
-    ...loadJson<Partial<Record<CurrencyId, number>>>(STORAGE_KEYS.prices, {}),
-  }));
+  const [priceBasis, setPriceBasis] = useState<PriceBasis>(() =>
+    loadJson<PriceBasis>(STORAGE_KEYS.priceBasis, 'ask')
+  );
+  const [priceOverrides, setPriceOverrides] = useState<Partial<Record<CurrencyId, number>>>(() =>
+    loadJson<Partial<Record<CurrencyId, number>>>(STORAGE_KEYS.overrides, {})
+  );
+  const [liveSnapshot, setLiveSnapshot] = useState<LiveMarketSnapshot | null>(() =>
+    loadJson<LiveMarketSnapshot | null>(STORAGE_KEYS.liveMarket, null)
+  );
+  const [marketLoading, setMarketLoading] = useState(false);
+  const [marketError, setMarketError] = useState<string | null>(null);
+
+  const marketPrices = useMemo(
+    () => computeEffectivePrices(liveSnapshot, priceBasis, priceOverrides),
+    [liveSnapshot, priceBasis, priceOverrides]
+  );
+
+  const refreshLiveMarket = useCallback(async () => {
+    setMarketLoading(true);
+    setMarketError(null);
+    try {
+      const snapshot = await fetchOfficialMarketPrices();
+      setLiveSnapshot(snapshot);
+      try {
+        localStorage.setItem(STORAGE_KEYS.liveMarket, JSON.stringify(snapshot));
+      } catch {
+        // ignore storage quota errors
+      }
+    } catch (err) {
+      setMarketError(err instanceof Error ? err.message : 'Network error');
+    } finally {
+      setMarketLoading(false);
+    }
+  }, []);
+
+  // Auto-fetch official MWI market prices on mount if cache is missing or stale
+  useEffect(() => {
+    const isStale = !liveSnapshot || Date.now() - liveSnapshot.fetchedAt > MARKET_STALE_MS;
+    if (isStale) {
+      void refreshLiveMarket();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [calcConfig, setCalcConfig] = useState<CalcConfig>(INITIAL_CALC_CONFIG);
 
@@ -122,11 +171,12 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.prices, JSON.stringify(marketPrices));
+      localStorage.setItem(STORAGE_KEYS.overrides, JSON.stringify(priceOverrides));
+      localStorage.setItem(STORAGE_KEYS.priceBasis, JSON.stringify(priceBasis));
     } catch {
       // ignore storage quota errors
     }
-  }, [marketPrices]);
+  }, [priceOverrides, priceBasis]);
 
   useEffect(() => {
     try {
@@ -315,7 +365,11 @@ export default function App() {
       <footer className="mt-12 border-t border-slate-800/80 py-6">
         <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
           <span>Milky Way Idle Talisman Crafting Calculator & Simulator</span>
-          <span>48 Combat · 40 Skilling · Exact Weighted Roll Math</span>
+          <span>
+            {liveSnapshot
+              ? `Official MWI Market synced ${formatMarketTimestamp(liveSnapshot.timestamp)} (${priceBasis.toUpperCase()})`
+              : '48 Combat · 40 Skilling · Exact Weighted Roll Math'}
+          </span>
         </div>
       </footer>
 
@@ -323,7 +377,14 @@ export default function App() {
         open={pricesOpen}
         onClose={() => setPricesOpen(false)}
         prices={marketPrices}
-        setPrices={setMarketPrices}
+        overrides={priceOverrides}
+        setOverrides={setPriceOverrides}
+        priceBasis={priceBasis}
+        setPriceBasis={setPriceBasis}
+        liveSnapshot={liveSnapshot}
+        loading={marketLoading}
+        error={marketError}
+        onRefreshLive={refreshLiveMarket}
       />
     </div>
   );
