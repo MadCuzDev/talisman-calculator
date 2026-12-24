@@ -230,7 +230,6 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
     if (!slot) return;
 
     if (slot.locked) {
-      // Unlocking is free!
       setTalisman((prev) => ({
         ...prev,
         slots: prev.slots.map((s) => (s.id === slotId ? { ...s, locked: false } : s)),
@@ -238,7 +237,6 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
       addLog('Unlock Modifier', `Unlocked ${MODIFIER_MAP[slot.modId]?.name ?? slot.modId} (free)`);
       setBindingMode(false);
     } else {
-      // Locking consumes 1 Binding Orb and replaces any previous lock
       spendCurrency('binding', 1);
       setTalisman((prev) => ({
         ...prev,
@@ -343,30 +341,30 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-slate-800/90 pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-100">
             Interactive Talisman Simulator
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1.5 text-base text-slate-400">
             Test real Milky Way Idle crafting sequences with exact weights, Binding locks, and Keep-or-Take orb decisions.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => handleCreateNew('combat')}
-            className="whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800"
+            className="whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800"
           >
             New Combat (1 Core)
           </button>
           <button
             type="button"
             onClick={() => handleCreateNew('skilling')}
-            className="whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800"
+            className="whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800"
           >
             New Skilling (1 Core)
           </button>
@@ -374,16 +372,16 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
             type="button"
             onClick={handleSaveVaultClick}
             disabled={vaultCount >= 60}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-amber-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-400 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400 disabled:opacity-50"
           >
-            {savedFeedback ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
+            {savedFeedback ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
             {savedFeedback ? 'Saved to Vault' : `Save to Vault (${vaultCount}/60)`}
           </button>
         </div>
       </div>
 
       {notice && (
-        <div className="flex items-center justify-between rounded-md border border-amber-500/40 bg-amber-950/25 px-4 py-2.5 text-xs text-amber-200">
+        <div className="flex items-center justify-between rounded-md border border-amber-500/40 bg-amber-950/25 px-4 py-3 text-sm text-amber-200">
           <span>{notice}</span>
           <button
             type="button"
@@ -395,11 +393,11 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-7 xl:grid-cols-12">
         {/* MAIN BENCH */}
         <div className="space-y-6 xl:col-span-8">
           {/* Active Talisman & Pending Keep/Use Comparison */}
-          <section className="rounded-lg border border-slate-800 bg-[#111824] p-5">
+          <section className="rounded-lg border border-slate-800 bg-[#111824] p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
               <div className="flex flex-wrap items-center gap-3">
                 <input
@@ -407,46 +405,46 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   aria-label="Talisman name"
                   value={talisman.name}
                   onChange={(e) => setTalisman((prev) => ({ ...prev, name: e.target.value }))}
-                  className="rounded border border-transparent bg-transparent text-base font-semibold text-slate-100 hover:border-slate-700 focus:border-amber-500 focus:bg-[#0B0F17] focus:px-2 focus:outline-none"
+                  className="rounded border border-transparent bg-transparent text-lg font-semibold text-slate-100 hover:border-slate-700 focus:border-amber-500 focus:bg-[#0B0F17] focus:px-2 focus:outline-none"
                 />
-                <span className="text-xs text-slate-500">·</span>
-                <span className="text-xs font-medium text-slate-300 capitalize">
+                <span className="text-sm text-slate-500">·</span>
+                <span className="text-sm font-medium text-slate-300 capitalize">
                   {talisman.type}
                 </span>
-                <span className="text-xs text-slate-500">·</span>
+                <span className="text-sm text-slate-500">·</span>
                 <TalismanRibbon modCount={talisman.slots.length} />
                 {targetMatchesCurrent && !pending && (
-                  <span className="text-xs font-semibold text-emerald-400">
+                  <span className="text-sm font-semibold text-emerald-400">
                     · Matches Calculator Target
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleSaveSnapshot}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-600 hover:text-slate-100"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-300 hover:border-slate-600 hover:text-slate-100"
                 >
-                  <Bookmark className="h-3.5 w-3.5" />
+                  <Bookmark className="h-4 w-4" />
                   Imprint
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-600 hover:text-slate-100"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-300 hover:border-slate-600 hover:text-slate-100"
                 >
-                  {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedLink ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
                   {copiedLink ? 'Copied' : 'Chat Link'}
                 </button>
               </div>
             </div>
 
             {/* Side-by-side comparison when an orb roll is pending */}
-            <div className={`mt-4 grid gap-4 ${pending ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`mt-5 grid gap-5 ${pending ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
               {/* Current Modifiers */}
               <div>
-                <div className="mb-2 flex items-center justify-between text-xs">
+                <div className="mb-2.5 flex items-center justify-between text-sm">
                   <span className="font-semibold text-slate-300">
                     {pending ? 'Current Modifiers' : 'Active Modifiers'}
                   </span>
@@ -464,35 +462,35 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     return (
                       <div
                         key={slot.id}
-                        className={`flex items-center justify-between px-3.5 py-3 transition-colors ${
+                        className={`flex items-center justify-between px-4 py-3.5 transition-colors ${
                           bindingMode ? 'cursor-pointer hover:bg-amber-500/10' : ''
                         }`}
                         onClick={() => {
                           if (bindingMode) handleToggleLockSlot(slot.id);
                         }}
                       >
-                        <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex items-center gap-3.5 min-w-0">
                           <span
-                            className={`w-7 font-mono text-xs font-semibold tabular-nums ${GRADE_TEXT_CLASSES[slot.grade]}`}
+                            className={`w-8 font-mono text-sm font-semibold tabular-nums ${GRADE_TEXT_CLASSES[slot.grade]}`}
                           >
                             G{slot.grade}
                           </span>
                           <div className="min-w-0">
                             <div
-                              className={`truncate text-sm font-medium ${
+                              className={`truncate text-base font-medium ${
                                 def.isUnique ? 'text-amber-300' : 'text-slate-100'
                               }`}
                             >
                               {formatModDisplayName(def)}
                             </div>
                             {def.description && (
-                              <div className="text-[11px] text-slate-500">{def.description}</div>
+                              <div className="mt-0.5 text-xs text-slate-500">{def.description}</div>
                             )}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="font-mono text-sm font-medium text-slate-200 tabular-nums">
+                        <div className="flex items-center gap-3.5 shrink-0">
+                          <span className="font-mono text-base font-medium text-slate-200 tabular-nums">
                             {formatModifierValue(def, slot.grade)}
                           </span>
                           <button
@@ -506,16 +504,16 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                                 ? 'Unlock modifier (free)'
                                 : 'Lock modifier (consumes 1 Binding Orb)'
                             }
-                            className={`rounded p-1.5 transition-colors ${
+                            className={`rounded p-2 transition-colors ${
                               slot.locked
                                 ? 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30'
                                 : 'text-slate-600 hover:bg-slate-800 hover:text-slate-300'
                             }`}
                           >
                             {slot.locked ? (
-                              <Lock className="h-3.5 w-3.5" />
+                              <Lock className="h-4 w-4" />
                             ) : (
-                              <Unlock className="h-3.5 w-3.5" />
+                              <Unlock className="h-4 w-4" />
                             )}
                           </button>
                         </div>
@@ -528,7 +526,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleResolvePending(false)}
-                    className="mt-3 w-full rounded-md border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-slate-800"
+                    className="mt-3.5 w-full rounded-md border border-slate-700 bg-slate-900 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800"
                   >
                     Keep Current Modifiers
                   </button>
@@ -538,7 +536,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
               {/* Proposed New Roll */}
               {pending && (
                 <div>
-                  <div className="mb-2 flex items-center justify-between text-xs">
+                  <div className="mb-2.5 flex items-center justify-between text-sm">
                     <span className="font-semibold text-amber-300">
                       New Roll ({CURRENCY_LABELS[pending.orbId]})
                     </span>
@@ -557,39 +555,39 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                       return (
                         <div
                           key={slot.id}
-                          className="flex items-center justify-between px-3.5 py-3"
+                          className="flex items-center justify-between px-4 py-3.5"
                         >
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-center gap-3.5 min-w-0">
                             <span
-                              className={`w-7 font-mono text-xs font-semibold tabular-nums ${GRADE_TEXT_CLASSES[slot.grade]}`}
+                              className={`w-8 font-mono text-sm font-semibold tabular-nums ${GRADE_TEXT_CLASSES[slot.grade]}`}
                             >
                               G{slot.grade}
                             </span>
                             <div className="min-w-0">
                               <div
-                                className={`truncate text-sm font-medium ${
+                                className={`truncate text-base font-medium ${
                                   def.isUnique ? 'text-amber-300' : 'text-slate-100'
                                 }`}
                               >
                                 {formatModDisplayName(def)}
                                 {slot.locked && (
-                                  <span className="ml-2 text-[11px] text-slate-500">Locked</span>
+                                  <span className="ml-2 text-xs text-slate-500">Locked</span>
                                 )}
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center gap-2.5 shrink-0">
                             {sameMod && !slot.locked && gradeDiff !== 0 && (
                               <span
-                                className={`font-mono text-[11px] font-medium ${
+                                className={`font-mono text-xs font-medium ${
                                   gradeDiff > 0 ? 'text-emerald-400' : 'text-rose-400'
                                 }`}
                               >
                                 {gradeDiff > 0 ? `+${gradeDiff}` : gradeDiff}
                               </span>
                             )}
-                            <span className="font-mono text-sm font-medium text-slate-100 tabular-nums">
+                            <span className="font-mono text-base font-medium text-slate-100 tabular-nums">
                               {formatModifierValue(def, slot.grade)}
                             </span>
                           </div>
@@ -601,7 +599,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleResolvePending(true)}
-                    className="mt-3 w-full rounded-md bg-amber-500 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-400"
+                    className="mt-3.5 w-full rounded-md bg-amber-500 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400"
                   >
                     Use New Roll
                   </button>
@@ -611,8 +609,8 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
             {/* Core Upgrade Strip */}
             {nextUpgradeInfo && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
-                <div className="text-xs text-slate-400">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
+                <div className="text-sm text-slate-400">
                   Next Core Upgrade:{' '}
                   <span className="font-medium text-slate-200">{nextUpgradeInfo.label}</span> · Cost:{' '}
                   <span className="font-mono text-slate-200 tabular-nums">
@@ -624,9 +622,9 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   type="button"
                   disabled={Boolean(pending)}
                   onClick={handleUpgrade}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-amber-500/60 hover:text-amber-300 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-3.5 py-2 text-sm font-semibold text-slate-100 transition-colors hover:border-amber-500/60 hover:text-amber-300 disabled:opacity-40"
                 >
-                  <ArrowUpCircle className="h-3.5 w-3.5" />
+                  <ArrowUpCircle className="h-4 w-4" />
                   Add Modifier ({talisman.slots.length + 1}★)
                 </button>
               </div>
@@ -634,30 +632,30 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           </section>
 
           {/* 7-Orb Crafting Tray */}
-          <section className="rounded-lg border border-slate-800 bg-[#111824] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
-              <h2 className="text-sm font-semibold text-slate-100">Crafting Orbs</h2>
-              <div className="flex items-center gap-4">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+          <section className="rounded-lg border border-slate-800 bg-[#111824] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+              <h2 className="text-base font-semibold text-slate-100">Crafting Orbs</h2>
+              <div className="flex flex-wrap items-center gap-5">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-300">
                   <input
                     type="checkbox"
                     checked={autoAccept}
                     onChange={(e) => setAutoAccept(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 accent-amber-500"
+                    className="h-4 w-4 rounded border-slate-700 bg-slate-900 accent-amber-500"
                   />
                   Auto-accept new roll (skip Keep/Take)
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowFocusPicker((v) => !v)}
-                  className="text-xs font-medium text-violet-300 hover:text-violet-200"
+                  className="text-sm font-medium text-violet-300 hover:text-violet-200"
                 >
                   {showFocusPicker ? 'Hide' : 'Configure'} Focus ({focusPicks.length}/10)
                 </button>
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {ORBS.map((orb) => {
                 const isBindingActive = orb.id === 'binding' && bindingMode;
                 return (
@@ -666,7 +664,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     type="button"
                     disabled={Boolean(pending)}
                     onClick={() => handleUseOrb(orb.id)}
-                    className={`flex flex-col items-start rounded-md border p-3 text-left transition-colors disabled:opacity-40 ${
+                    className={`flex flex-col items-start rounded-md border p-3.5 text-left transition-colors disabled:opacity-40 ${
                       isBindingActive
                         ? 'border-amber-500 bg-amber-500/15'
                         : 'border-slate-800 bg-[#0B0F17] hover:border-slate-600 hover:bg-slate-900'
@@ -674,16 +672,16 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   >
                     <div className="flex w-full items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <OrbGlyph orbId={orb.id} size={18} />
-                        <span className="text-xs font-semibold text-slate-100 whitespace-nowrap">
+                        <OrbGlyph orbId={orb.id} size={20} />
+                        <span className="text-sm font-semibold text-slate-100 whitespace-nowrap">
                           {orb.name}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                      <span className="font-mono text-xs text-slate-400 tabular-nums">
                         {formatCoins(marketPrices[orb.id])}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+                    <p className="mt-2 text-xs leading-relaxed text-slate-400">
                       {orb.summary}
                     </p>
                   </button>
@@ -693,12 +691,12 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
 
             {/* Focus Picker Drawer */}
             {showFocusPicker && (
-              <div className="mt-4 border-t border-slate-800/80 pt-4">
+              <div className="mt-5 border-t border-slate-800/80 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-violet-300">
+                  <span className="text-sm font-medium text-violet-300">
                     Focus Orb Picks ({focusPicks.length}/10 · 5× weight, non-unique only)
                   </span>
-                  <div className="flex items-center gap-3 text-xs">
+                  <div className="flex items-center gap-3.5 text-sm">
                     {calcConfig.talismanType === talisman.type && (
                       <button
                         type="button"
@@ -717,7 +715,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                     </button>
                   </div>
                 </div>
-                <div className="mt-3 grid max-h-48 grid-cols-2 gap-1.5 overflow-y-auto sm:grid-cols-3">
+                <div className="mt-3 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
                   {nonUniqueMods.map((m) => {
                     const picked = focusPicks.includes(m.id);
                     return (
@@ -725,7 +723,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                         key={m.id}
                         type="button"
                         onClick={() => toggleFocusPick(m.id)}
-                        className={`truncate rounded border px-2 py-1 text-left text-[11px] transition-colors ${
+                        className={`truncate rounded border px-2.5 py-1.5 text-left text-xs transition-colors ${
                           picked
                             ? 'border-violet-500/70 bg-violet-500/20 text-violet-100'
                             : 'border-slate-800 bg-[#0B0F17] text-slate-400 hover:text-slate-200'
@@ -742,20 +740,20 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
             {/* Auto-Roll Until Calculator Target */}
             <div className="mt-5 flex flex-col gap-3 border-t border-slate-800/80 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="text-xs font-semibold text-slate-200">
+                <div className="text-sm font-semibold text-slate-200">
                   Auto-Roll Until Calculator Target
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-xs text-slate-400">
                   Uses the active target groups configured in the Calculator tab.
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <select
                   aria-label="Orb for auto-roll"
                   value={autoOrb}
                   onChange={(e) => setAutoOrb(e.target.value as Exclude<OrbId, 'binding'>)}
-                  className="rounded border border-slate-700 bg-[#0B0F17] px-2.5 py-1.5 text-xs text-slate-200"
+                  className="rounded border border-slate-700 bg-[#0B0F17] px-3 py-2 text-sm text-slate-200"
                 >
                   <option value="reforging">Reforging Orb</option>
                   <option value="reshaping">Reshaping Orb</option>
@@ -767,7 +765,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   aria-label="Maximum attempts"
                   value={autoCap}
                   onChange={(e) => setAutoCap(Number(e.target.value))}
-                  className="rounded border border-slate-700 bg-[#0B0F17] px-2 py-1.5 font-mono text-xs text-slate-200"
+                  className="rounded border border-slate-700 bg-[#0B0F17] px-3 py-2 font-mono text-sm text-slate-200"
                 >
                   <option value={500}>Max 500</option>
                   <option value={2500}>Max 2,500</option>
@@ -778,9 +776,9 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   type="button"
                   disabled={Boolean(pending)}
                   onClick={handleRunAutoRoll}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-white disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-white disabled:opacity-40"
                 >
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-4 w-4" />
                   Run Auto-Roll
                 </button>
               </div>
@@ -791,31 +789,31 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
         {/* RIGHT COLUMN: Cost Ledger, Imprints & Roll History */}
         <div className="space-y-6 xl:col-span-4">
           {/* Session Cost Ledger */}
-          <section className="rounded-lg border border-slate-800 bg-[#111824] p-5">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-              <h2 className="text-sm font-semibold text-slate-100">Session Cost Ledger</h2>
+          <section className="rounded-lg border border-slate-800 bg-[#111824] p-6">
+            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+              <h2 className="text-base font-semibold text-slate-100">Session Cost Ledger</h2>
               <button
                 type="button"
                 onClick={() => setLedger({ ...EMPTY_LEDGER })}
-                className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200"
+                className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-200"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-3.5 w-3.5" />
                 Reset
               </button>
             </div>
 
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-xs text-slate-400">Total Spent</span>
-              <span className="font-mono text-xl font-semibold text-amber-400 tabular-nums">
+            <div className="mt-4 flex items-baseline justify-between">
+              <span className="text-sm text-slate-400">Total Spent</span>
+              <span className="font-mono text-2xl font-semibold text-amber-400 tabular-nums">
                 {formatCoins(totalSpentCoins)} coins
               </span>
             </div>
 
-            <div className="mt-3 divide-y divide-slate-800/60 text-xs">
+            <div className="mt-4 divide-y divide-slate-800/60 text-sm">
               {(Object.keys(ledger) as CurrencyId[])
                 .filter((k) => ledger[k] > 0)
                 .map((k) => (
-                  <div key={k} className="flex items-center justify-between py-1.5">
+                  <div key={k} className="flex items-center justify-between py-2">
                     <span className="text-slate-300">{CURRENCY_LABELS[k]}</span>
                     <span className="font-mono text-slate-200 tabular-nums">
                       {ledger[k].toLocaleString()}× · {formatCoins(ledger[k] * marketPrices[k])}
@@ -823,7 +821,7 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
                   </div>
                 ))}
               {totalSpentCoins === 0 && (
-                <p className="py-3 text-xs text-slate-500">
+                <p className="py-4 text-sm text-slate-500">
                   No cores or orbs spent yet this session.
                 </p>
               )}
@@ -831,34 +829,33 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           </section>
 
           {/* Imprints / Snapshots */}
-          <section className="rounded-lg border border-slate-800 bg-[#111824] p-5">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-              <h2 className="text-sm font-semibold text-slate-100">Saved Imprints</h2>
-              <span className="text-xs text-slate-500">{snapshots.length}/6</span>
+          <section className="rounded-lg border border-slate-800 bg-[#111824] p-6">
+            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+              <h2 className="text-base font-semibold text-slate-100">Saved Imprints</h2>
+              <span className="text-sm text-slate-500">{snapshots.length}/6</span>
             </div>
 
             {snapshots.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500">
+              <p className="mt-4 text-sm text-slate-500">
                 Click Imprint on the talisman header to checkpoint a roll before risking further orbs.
               </p>
             ) : (
               <div className="mt-3 divide-y divide-slate-800/70">
                 {snapshots.map((snap) => (
-                  <div key={snap.id} className="flex items-center justify-between py-2.5 text-xs">
-                    <div>
+                  <div key={snap.id} className="flex items-center justify-between py-3 text-sm">
+                    <div className="min-w-0">
                       <div className="font-medium text-slate-200">{snap.label}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="truncate text-xs text-slate-500">
                         {snap.timestamp} ·{' '}
                         {snap.talisman.slots
                           .map((s) => `G${s.grade} ${MODIFIER_MAP[s.modId]?.name ?? ''}`)
-                          .join(', ')
-                          .slice(0, 44)}
+                          .join(', ')}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleRestoreSnapshot(snap)}
-                      className="ml-2 whitespace-nowrap rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-amber-500/60 hover:text-amber-300"
+                      className="ml-3 whitespace-nowrap rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-amber-500/60 hover:text-amber-300"
                     >
                       Restore
                     </button>
@@ -869,17 +866,17 @@ export const SimulatorView: React.FC<SimulatorViewProps> = ({
           </section>
 
           {/* Roll History */}
-          <section className="rounded-lg border border-slate-800 bg-[#111824] p-5">
-            <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3">
-              <History className="h-3.5 w-3.5 text-slate-400" />
-              <h2 className="text-sm font-semibold text-slate-100">Crafting Log</h2>
+          <section className="rounded-lg border border-slate-800 bg-[#111824] p-6">
+            <div className="flex items-center gap-2 border-b border-slate-800/80 pb-3.5">
+              <History className="h-4 w-4 text-slate-400" />
+              <h2 className="text-base font-semibold text-slate-100">Crafting Log</h2>
             </div>
 
-            <div className="mt-3 max-h-60 divide-y divide-slate-800/60 overflow-y-auto text-xs">
+            <div className="mt-3 max-h-80 divide-y divide-slate-800/60 overflow-y-auto text-sm">
               {logs.map((entry) => (
-                <div key={entry.id} className="py-2">
+                <div key={entry.id} className="py-2.5">
                   <div className="font-medium text-slate-200">{entry.action}</div>
-                  <div className="text-[11px] text-slate-400">{entry.detail}</div>
+                  <div className="text-xs text-slate-400">{entry.detail}</div>
                 </div>
               ))}
             </div>

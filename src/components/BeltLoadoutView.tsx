@@ -61,7 +61,6 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
     });
   }, [activeSlotCount, equippedIds, vault]);
 
-  // Aggregate total stats applying Talisman Power and Unique non-stacking rule
   const aggregatedStats = useMemo<AggregatedStat[]>(() => {
     const map = new Map<
       string,
@@ -96,7 +95,6 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
       if (!def) continue;
 
       if (item.isUnique) {
-        // Only the highest grade unique modifier is effective
         let bestIdx = 0;
         for (let i = 1; i < item.entries.length; i++) {
           if (item.entries[i].grade > item.entries[bestIdx].grade) {
@@ -131,7 +129,6 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
       }
     }
 
-    // Sort: Uniques first, then alphabetically
     return stats.sort((a, b) => {
       if (a.isUnique !== b.isUnique) return a.isUnique ? -1 : 1;
       const nameA = MODIFIER_MAP[a.modId]?.name ?? a.modId;
@@ -145,7 +142,6 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
   const handleEquipSlot = (slotIdx: number, talismanId: string | null) => {
     setEquippedIds((prev) => {
       const next = [...prev];
-      // Prevent equipping the exact same talisman instance in two slots
       if (talismanId) {
         for (let i = 0; i < next.length; i++) {
           if (i !== slotIdx && next[i] === talismanId) {
@@ -210,13 +206,13 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex flex-col gap-4 border-b border-slate-800/90 pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-100">
             Belt Loadout & Talisman Power Planner
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1.5 text-base text-slate-400">
             Equip up to 3 talismans, apply Belt Talisman Power scaling, and inspect non-stacking Unique overlaps.
           </p>
         </div>
@@ -224,19 +220,19 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
         <button
           type="button"
           onClick={handleCopyLoadout}
-          className="inline-flex items-center gap-1.5 self-start whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 lg:self-auto"
+          className="inline-flex items-center gap-1.5 self-start whitespace-nowrap rounded-md border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-slate-600 hover:bg-slate-800 lg:self-auto"
         >
-          {copiedLoadout ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+          {copiedLoadout ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
           {copiedLoadout ? 'Loadout Copied' : 'Copy Loadout Summary'}
         </button>
       </div>
 
       {/* Belt & Talisman Power Configuration */}
-      <section className="rounded-lg border border-slate-800 bg-[#111824] p-5">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section className="rounded-lg border border-slate-800 bg-[#111824] p-6">
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="text-sm font-semibold text-slate-100">Equipped Belt</h2>
-            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <h2 className="text-base font-semibold text-slate-100">Equipped Belt</h2>
+            <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {BELTS.map((b) => {
                 const selected = b.id === beltId;
                 return (
@@ -247,14 +243,14 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                       setBeltId(b.id);
                       setTalismanPower(b.defaultPower);
                     }}
-                    className={`rounded-md border p-3 text-left transition-colors ${
+                    className={`rounded-md border p-4 text-left transition-colors ${
                       selected
                         ? 'border-amber-500/70 bg-amber-500/10'
                         : 'border-slate-800 bg-[#0B0F17] hover:border-slate-700'
                     }`}
                   >
-                    <div className="text-xs font-semibold text-slate-100">{b.name}</div>
-                    <div className="mt-1 text-[11px] text-slate-400">
+                    <div className="text-sm font-semibold text-slate-100">{b.name}</div>
+                    <div className="mt-1 text-xs text-slate-400">
                       {b.slots} Talisman {b.slots === 1 ? 'Slot' : 'Slots'}
                     </div>
                   </button>
@@ -265,17 +261,17 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
 
           <div className="lg:col-span-5">
             <div className="flex items-center justify-between">
-              <label htmlFor="talisman-power-input" className="text-sm font-semibold text-slate-100">
+              <label htmlFor="talisman-power-input" className="text-base font-semibold text-slate-100">
                 Belt Talisman Power
               </label>
-              <span className="font-mono text-sm font-semibold text-amber-400 tabular-nums">
+              <span className="font-mono text-base font-semibold text-amber-400 tabular-nums">
                 +{talismanPower}%
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1.5 text-sm text-slate-400">
               Increases every modifier on equipped talismans by this percentage (values shown on a talisman are before Talisman Power).
             </p>
-            <div className="mt-3 flex items-center gap-3">
+            <div className="mt-3.5 flex items-center gap-3.5">
               <input
                 id="talisman-power-input"
                 type="range"
@@ -293,7 +289,7 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                 max={300}
                 value={talismanPower}
                 onChange={(e) => setTalismanPower(Math.max(0, Number(e.target.value) || 0))}
-                className="w-20 rounded border border-slate-700 bg-[#0B0F17] px-2.5 py-1 text-right font-mono text-xs text-slate-100 tabular-nums"
+                className="w-24 rounded border border-slate-700 bg-[#0B0F17] px-3 py-1.5 text-right font-mono text-sm text-slate-100 tabular-nums"
               />
             </div>
           </div>
@@ -301,7 +297,7 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
       </section>
 
       {/* Equipped Talisman Slots */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {Array.from({ length: 3 }, (_, idx) => {
           const unlocked = idx < activeSlotCount;
           const equipped = unlocked ? equippedTalismans[idx] : null;
@@ -309,30 +305,30 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
           return (
             <section
               key={idx}
-              className={`rounded-lg border p-4 ${
+              className={`rounded-lg border p-5 ${
                 unlocked
                   ? 'border-slate-800 bg-[#111824]'
                   : 'border-slate-800/50 bg-[#0D121C] opacity-60'
               }`}
             >
-              <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
-                <span className="text-xs font-semibold text-slate-200">
+              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <span className="text-sm font-semibold text-slate-200">
                   Belt Slot {idx + 1}
                 </span>
                 {!unlocked && (
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-xs text-slate-500">
                     Requires {idx === 1 ? 'Dragon Belt' : "Orion's Belt"}
                   </span>
                 )}
               </div>
 
               {unlocked ? (
-                <div className="mt-3 space-y-3">
+                <div className="mt-3.5 space-y-3.5">
                   <select
                     aria-label={`Equip talisman in slot ${idx + 1}`}
                     value={equippedIds[idx] ?? ''}
                     onChange={(e) => handleEquipSlot(idx, e.target.value || null)}
-                    className="w-full rounded border border-slate-700 bg-[#0B0F17] px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded border border-slate-700 bg-[#0B0F17] px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none"
                   >
                     <option value="">Empty slot</option>
                     {vault.map((t) => (
@@ -343,8 +339,8 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                   </select>
 
                   {equipped ? (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between text-xs text-slate-400">
                         <span className="capitalize">{equipped.type}</span>
                         <TalismanRibbon modCount={equipped.slots.length} />
                       </div>
@@ -355,10 +351,10 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                           return (
                             <div
                               key={s.id}
-                              className="flex items-center justify-between py-1.5 text-xs"
+                              className="flex items-center justify-between py-2 text-sm"
                             >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className={`font-mono text-[11px] font-semibold ${GRADE_TEXT_CLASSES[s.grade]}`}>
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className={`font-mono text-xs font-semibold ${GRADE_TEXT_CLASSES[s.grade]}`}>
                                   G{s.grade}
                                 </span>
                                 <span
@@ -379,19 +375,19 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setEditingTalismanId(equipped.id)}
-                        className="text-xs font-medium text-amber-400 hover:text-amber-300"
+                        className="text-sm font-medium text-amber-400 hover:text-amber-300"
                       >
                         Edit Modifiers
                       </button>
                     </div>
                   ) : (
-                    <p className="py-4 text-center text-xs text-slate-500">
+                    <p className="py-5 text-center text-sm text-slate-500">
                       Select a talisman from your Vault below or create one to equip.
                     </p>
                   )}
                 </div>
               ) : (
-                <p className="py-6 text-center text-xs text-slate-500">
+                <p className="py-6 text-center text-sm text-slate-500">
                   Locked by current belt tier.
                 </p>
               )}
@@ -401,20 +397,20 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
       </div>
 
       {/* Bottom 2-column split: Total Effective Stats vs Vault & Editor */}
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-7 xl:grid-cols-12">
         {/* Aggregated Stats */}
-        <section className="rounded-lg border border-slate-800 bg-[#111824] p-5 xl:col-span-6">
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-            <h2 className="text-sm font-semibold text-slate-100">
+        <section className="rounded-lg border border-slate-800 bg-[#111824] p-6 xl:col-span-6">
+          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+            <h2 className="text-base font-semibold text-slate-100">
               Combined Effective Modifiers ({aggregatedStats.length})
             </h2>
-            <span className="text-xs text-slate-400 tabular-nums">
+            <span className="text-sm text-slate-400 tabular-nums">
               +{talismanPower}% Talisman Power applied
             </span>
           </div>
 
           {duplicateUniqueWarnings.length > 0 && (
-            <div className="mt-3 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-950/25 px-3 py-2.5 text-xs text-amber-200">
+            <div className="mt-4 flex items-start gap-2.5 rounded-md border border-amber-500/40 bg-amber-950/25 px-3.5 py-3 text-sm text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
               <div>
                 <span className="font-semibold">Non-stacking Unique overlap detected: </span>
@@ -427,17 +423,17 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
           )}
 
           {aggregatedStats.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-500">
+            <p className="py-10 text-center text-sm text-slate-500">
               Equip one or more talismans above to calculate combined stats.
             </p>
           ) : (
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-xs">
+            <div className="mt-3.5 overflow-x-auto">
+              <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-800 text-slate-500">
-                    <th className="py-2 text-left font-medium">Modifier</th>
-                    <th className="py-2 text-right font-medium">Base</th>
-                    <th className="py-2 text-right font-medium">With Power</th>
+                    <th className="py-2.5 text-left font-medium">Modifier</th>
+                    <th className="py-2.5 text-right font-medium">Base</th>
+                    <th className="py-2.5 text-right font-medium">With Power</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
@@ -446,25 +442,25 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                     if (!def) return null;
                     return (
                       <tr key={stat.modId} className="hover:bg-slate-800/30">
-                        <td className="py-2 pr-3">
+                        <td className="py-2.5 pr-3">
                           <div className={def.isUnique ? 'font-medium text-amber-300' : 'font-medium text-slate-200'}>
                             {formatModDisplayName(def)}
                             {stat.hasDuplicateUnique && (
-                              <span className="ml-2 text-[11px] text-rose-400">
+                              <span className="ml-2 text-xs text-rose-400">
                                 · Duplicate ignored
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-slate-500">
+                          <div className="mt-0.5 text-xs text-slate-500">
                             {stat.sources
                               .map((s) => `${s.talismanName} (G${s.grade}${s.effective ? '' : ' — overridden'})`)
                               .join(' · ')}
                           </div>
                         </td>
-                        <td className="py-2 text-right font-mono text-slate-400 tabular-nums">
+                        <td className="py-2.5 text-right font-mono text-slate-400 tabular-nums">
                           {formatNumericStat(stat.baseTotal, def.unit)}
                         </td>
-                        <td className="py-2 text-right font-mono font-semibold text-emerald-400 tabular-nums">
+                        <td className="py-2.5 text-right font-mono font-semibold text-emerald-400 tabular-nums">
                           {formatNumericStat(stat.boostedTotal, def.unit)}
                         </td>
                       </tr>
@@ -477,23 +473,23 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
         </section>
 
         {/* Talisman Vault & Manual Builder */}
-        <section className="rounded-lg border border-slate-800 bg-[#111824] p-5 xl:col-span-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <section className="rounded-lg border border-slate-800 bg-[#111824] p-6 xl:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
             <div>
-              <h2 className="text-sm font-semibold text-slate-100">
+              <h2 className="text-base font-semibold text-slate-100">
                 Talisman Vault ({vault.length}/60)
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-slate-400">
                 Saved locally · Max 60 owned talismans per MWI rules
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <select
                 aria-label="New custom talisman type"
                 value={creatingType}
                 onChange={(e) => setCreatingType(e.target.value as TalismanType)}
-                className="rounded border border-slate-700 bg-[#0B0F17] px-2 py-1 text-xs text-slate-200"
+                className="rounded border border-slate-700 bg-[#0B0F17] px-2.5 py-1.5 text-sm text-slate-200"
               >
                 <option value="combat">Combat</option>
                 <option value="skilling">Skilling</option>
@@ -502,9 +498,9 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                 type="button"
                 disabled={vault.length >= 60}
                 onClick={handleAddCustomTalisman}
-                className="inline-flex items-center gap-1 whitespace-nowrap rounded bg-amber-500 px-2.5 py-1 text-xs font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-amber-500 px-3.5 py-1.5 text-sm font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 Create Custom
               </button>
             </div>
@@ -513,7 +509,7 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
           {/* Inline Editor for selected vault talisman */}
           {editingTalisman && (
             <div className="mt-4 rounded-md border border-amber-500/40 bg-[#0B0F17] p-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+              <div className="flex items-center justify-between gap-2.5 border-b border-slate-800 pb-3">
                 <input
                   type="text"
                   aria-label="Edit talisman name"
@@ -524,22 +520,22 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                       name: e.target.value,
                     }))
                   }
-                  className="flex-1 rounded border border-slate-800 bg-slate-900 px-2 py-1 text-xs font-semibold text-slate-100 focus:border-amber-500 focus:outline-none"
+                  className="flex-1 rounded border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-sm font-semibold text-slate-100 focus:border-amber-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setEditingTalismanId(null)}
-                  className="text-xs text-slate-400 hover:text-slate-200"
+                  className="text-sm text-slate-400 hover:text-slate-200"
                 >
                   Done
                 </button>
               </div>
 
-              <div className="mt-3 space-y-2">
+              <div className="mt-3.5 space-y-2.5">
                 {editingTalisman.slots.map((slot) => {
                   const pool = getModifiersByType(editingTalisman.type);
                   return (
-                    <div key={slot.id} className="flex items-center gap-2">
+                    <div key={slot.id} className="flex items-center gap-2.5">
                       <select
                         aria-label="Modifier type"
                         value={slot.modId}
@@ -552,7 +548,7 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                             ),
                           }));
                         }}
-                        className="min-w-0 flex-1 rounded border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-slate-200"
+                        className="min-w-0 flex-1 rounded border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-sm text-slate-200"
                       >
                         {pool.map((m) => {
                           const takenElsewhere = editingTalisman.slots.some(
@@ -578,7 +574,7 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                             ),
                           }));
                         }}
-                        className="w-16 rounded border border-slate-800 bg-slate-900 px-2 py-1 font-mono text-xs text-slate-100"
+                        className="w-20 rounded border border-slate-800 bg-slate-900 px-2 py-1.5 font-mono text-sm text-slate-100"
                       >
                         {GRADES.map((g) => (
                           <option key={g} value={g}>
@@ -599,7 +595,7 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                           aria-label="Remove modifier slot"
                           className="text-slate-500 hover:text-rose-400"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       )}
                     </div>
@@ -623,9 +619,9 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                       ],
                     }));
                   }}
-                  className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-300"
+                  className="mt-3.5 inline-flex items-center gap-1.5 text-sm font-medium text-amber-400 hover:text-amber-300"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" />
                   Add Modifier Slot ({editingTalisman.slots.length + 1}/4)
                 </button>
               )}
@@ -633,37 +629,37 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
           )}
 
           {/* Vault List */}
-          <div className="mt-3 max-h-80 divide-y divide-slate-800/70 overflow-y-auto">
+          <div className="mt-3.5 max-h-[440px] divide-y divide-slate-800/70 overflow-y-auto">
             {vault.map((t) => {
               const equippedSlotIdx = equippedIds
                 .slice(0, activeSlotCount)
                 .findIndex((id) => id === t.id);
               return (
-                <div key={t.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
+                <div key={t.id} className="flex items-center justify-between gap-2.5 py-3 text-sm">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="truncate font-medium text-slate-200">{t.name}</span>
-                      <span className="text-[11px] text-slate-500 capitalize">
+                      <span className="text-xs text-slate-500 capitalize">
                         · {t.type} · {t.slots.length}★
                       </span>
                       {equippedSlotIdx >= 0 && (
-                        <span className="text-[11px] font-semibold text-emerald-400">
+                        <span className="text-xs font-semibold text-emerald-400">
                           · Slot {equippedSlotIdx + 1}
                         </span>
                       )}
                     </div>
-                    <div className="mt-0.5 truncate text-[11px] text-slate-500">
+                    <div className="mt-0.5 truncate text-xs text-slate-500">
                       {t.slots
                         .map((s) => `G${s.grade} ${MODIFIER_MAP[s.modId]?.name ?? s.modId}`)
                         .join(' · ')}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => setEditingTalismanId(t.id)}
-                      className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 hover:border-slate-600 hover:text-slate-100"
+                      className="rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-600 hover:text-slate-100"
                     >
                       Edit
                     </button>
@@ -673,14 +669,14 @@ export const BeltLoadoutView: React.FC<BeltLoadoutViewProps> = ({
                       aria-label={`Delete ${t.name}`}
                       className="text-slate-500 hover:text-rose-400"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               );
             })}
             {vault.length === 0 && (
-              <p className="py-8 text-center text-xs text-slate-500">
+              <p className="py-10 text-center text-sm text-slate-500">
                 Your Vault is empty. Create a custom talisman here or save one from the Simulator.
               </p>
             )}

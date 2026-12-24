@@ -257,12 +257,12 @@ export default function App() {
     <div className="min-h-screen bg-[#0B0F17] text-slate-100">
       {/* Strict 3-Zone Top Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0B0F17]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1920px] items-center justify-between gap-8 px-5 py-4 sm:px-8 lg:px-10">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('calculator')}
-            className="font-display text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
+            className="font-display text-xl font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
           >
             Talisman Calculator
           </button>
@@ -270,7 +270,7 @@ export default function App() {
           {/* Zone 2: 4 Clean Single-Line Nav Links */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-8 text-[15px] font-medium"
           >
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
@@ -296,7 +296,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPricesOpen(true)}
-              className="whitespace-nowrap shrink-0 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-400"
+              className="whitespace-nowrap shrink-0 rounded-md bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400"
             >
               Market Prices
             </button>
@@ -306,7 +306,7 @@ export default function App() {
         {/* Mobile navigation row */}
         <nav
           aria-label="Mobile navigation"
-          className="flex items-center gap-1 overflow-x-auto border-t border-slate-800/70 px-4 py-1.5 md:hidden"
+          className="flex items-center gap-1.5 overflow-x-auto border-t border-slate-800/70 px-5 py-2 md:hidden"
         >
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
@@ -315,7 +315,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`whitespace-nowrap shrink-0 rounded px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`whitespace-nowrap shrink-0 rounded px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   active ? 'bg-slate-800 text-amber-300' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -327,7 +327,7 @@ export default function App() {
       </header>
 
       {/* Main Content Container */}
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-8">
+      <main className="mx-auto w-full max-w-[1920px] px-5 py-7 sm:px-8 lg:px-10 lg:py-8">
         {activeTab === 'calculator' && (
           <CalculatorView
             config={calcConfig}
@@ -362,8 +362,8 @@ export default function App() {
         {activeTab === 'codex' && <CodexView onAddModToCalculator={handleAddModFromCodex} />}
       </main>
 
-      <footer className="mt-12 border-t border-slate-800/80 py-6">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
+      <footer className="mt-14 border-t border-slate-800/80 py-6">
+        <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-2 px-5 text-sm text-slate-500 sm:flex-row sm:px-8 lg:px-10">
           <span>Milky Way Idle Talisman Crafting Calculator & Simulator</span>
           <span>
             {liveSnapshot

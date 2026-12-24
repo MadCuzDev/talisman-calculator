@@ -78,7 +78,7 @@ export const TalismanRibbon: React.FC<TalismanRibbonProps> = ({ modCount, classN
   };
   const cfg = colorMap[count];
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${cfg.text} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${cfg.text} ${className}`}>
       <span className="tracking-tight" aria-label={cfg.label}>
         {'★'.repeat(count)}
       </span>
